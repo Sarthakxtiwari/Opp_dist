@@ -37,7 +37,7 @@ async def distribute(
     if opportunity.status is OpportunityStatus.DISTRIBUTED:
         raise ValueError("opportunity is already distributed")
     if opportunity.commission is None:
-        raise ValueError("opportunity has no commission to distribute")
+        raise ValueError("opportunity has not been quoted yet")
 
     track = opportunity.predicted_class
     heap = registry.get(opportunity.territory_id, track)
