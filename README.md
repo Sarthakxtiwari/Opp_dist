@@ -18,6 +18,39 @@ uv run uvicorn app.main:app --reload
 
 API docs at `http://localhost:8000/docs`.
 
+## Frontend (React + Vite)
+
+The frontend lives in `frontend/` and expects the backend auth/dashboard routes
+under `/api/*`.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+By default, Vite proxies `/api` requests to `http://localhost:8000`.
+Do not set `VITE_USE_MOCK=true` when you want real backend/database data.
+
+Default admin credentials after migration/startup:
+
+- username: `admin`
+- password: `admin`
+
+### Frontend-only mock mode (no backend/database)
+
+If you want to check only the frontend without backend or Postgres:
+
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+`frontend/.env.example` sets `VITE_USE_MOCK=true`, which enables in-memory mock
+responses for login, dashboard, rep dashboard, and create user flow.
+
 ## Tests
 
 ```bash

@@ -176,3 +176,69 @@ async def test_unknown_ids_return_404(client):
     assert (await client.get(f"/nodes/{missing}")).status_code == 404
     assert (await client.get(f"/opportunities/{missing}")).status_code == 404
     assert (await client.get(f"/territories/{missing}")).status_code == 404
+
+
+async def test_admin_login_and_dashboard(client):
+    login = await client.post(
+        "/api/auth/login", json={"username": "admin", "password": "admin"}
+    )
+    assert login.status_code == 200
+    token = login.json()["access_token"]
+
+    me = await client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert me.status_code == 200
+    assert me.json()["role"] == "admin"
+
+    dashboard = await client.get(
+        "/api/dashboard", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert dashboard.status_code == 200
+    assert "territories" in dashboard.json()
+    assert "reps" in dashboard.json()
+
+
+async def test_register_rep_login_and_access_scope(client):
+    login = await client.post(
+        "/api/auth/login", json={"username": "admin", "password": "admin"}
+    )
+    token = login.json()["access_token"]
+    territory_id = (await client.post("/territories", json={"name": "auth-scope"})).json()[
+        "id"
+    ]
+
+    created = await client.post(
+        "/api/auth/register",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"rep_name": "Scope Rep", "territory_id": territory_id},
+    )
+    assert created.status_code == 200
+    payload = created.json()
+
+    rep_login = await client.post(
+        "/api/auth/login",
+        json={"username": payload["username"], "password": payload["generated_password"]},
+    )
+    assert rep_login.status_code == 200
+    rep_token = rep_login.json()["access_token"]
+
+    own = await client.get(
+        f"/api/reps/{payload['rep_id']}/dashboard",
+        headers={"Authorization": f"Bearer {rep_token}"},
+    )
+    assert own.status_code == 200
+
+    other_territory = (
+        await client.post("/territories", json={"name": "other-scope"})
+    ).json()["id"]
+    other = await client.post(
+        "/api/auth/register",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"rep_name": "Other Rep", "territory_id": other_territory},
+    )
+    other_rep_id = other.json()["rep_id"]
+
+    forbidden = await client.get(
+        f"/api/reps/{other_rep_id}/dashboard",
+        headers={"Authorization": f"Bearer {rep_token}"},
+    )
+    assert forbidden.status_code == 403

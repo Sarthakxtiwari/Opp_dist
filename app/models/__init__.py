@@ -4,6 +4,7 @@ from app.models.enums import OpportunityStatus, PredictedClass, TransactionReaso
 from app.models.node import Node
 from app.models.opportunity import Opportunity
 from app.models.territory import Territory
+from app.models.user import User, UserRole
 
 __all__ = [
     "Base",
@@ -14,4 +15,6 @@ __all__ = [
     "PredictedClass",
     "Territory",
     "TransactionReason",
+    "User",
+    "UserRole",
 ]
