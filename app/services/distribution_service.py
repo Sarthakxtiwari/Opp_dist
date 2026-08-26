@@ -19,7 +19,7 @@ COMMISSION_FIELD = {
 
 
 class NoActiveNodesError(Exception):
-    """Territory has no active node to distribute to; the opportunity stays POOLED."""
+    """Territory has no active node to distribute to; the opportunity stays pooled."""
 
 
 def compute_commission(revenue: Decimal, commission_rate: Decimal) -> Decimal:
@@ -33,7 +33,7 @@ async def distribute(
     *,
     reason: TransactionReason = TransactionReason.INITIAL_ASSIGNMENT,
 ) -> Opportunity:
-    """Assign a POOLED opportunity with a commission to the min-commission node (§3.3)."""
+    """Assign a pooled opportunity with a commission to the min-commission node (§3.3)."""
     if opportunity.status is OpportunityStatus.DISTRIBUTED:
         raise ValueError("opportunity is already distributed")
     if opportunity.commission is None:

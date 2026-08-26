@@ -28,6 +28,11 @@ app.include_router(auth.router)
 app.include_router(dashboard.router)
 
 
+@app.get("/")
+async def root():
+    return {"status": "healthy"}
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok"}

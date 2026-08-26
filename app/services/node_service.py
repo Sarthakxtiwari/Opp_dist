@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 def _median(values: list[Decimal]) -> Decimal:
     if not values:
-        return Decimal("0")
+        return Decimal("0.00")
     return Decimal(statistics.median(values)).quantize(Decimal("0.01"))
 
 

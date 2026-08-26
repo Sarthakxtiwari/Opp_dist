@@ -13,14 +13,25 @@ down_revision = None
 branch_labels = None
 depends_on = None
 
-predicted_class = sa.Enum("WON", "LOST", name="predicted_class_enum")
-opportunity_status = sa.Enum("POOLED", "DISTRIBUTED", name="opportunity_status_enum")
-transaction_reason = sa.Enum(
+# create_type=False: the types are created explicitly below (once each), then
+# reused across multiple table columns (e.g. predicted_class on both
+# opportunities and distribution_transactions) — letting op.create_table
+# auto-create them too would try CREATE TYPE a second time and fail.
+# Must use postgresql.ENUM (not the generic sa.Enum) — create_type is silently
+# dropped when a generic sa.Enum gets adapted to the native PG type otherwise.
+predicted_class = postgresql.ENUM(
+    "WON", "LOST", name="predicted_class_enum", create_type=False
+)
+opportunity_status = postgresql.ENUM(
+    "POOLED", "DISTRIBUTED", name="opportunity_status_enum", create_type=False
+)
+transaction_reason = postgresql.ENUM(
     "INITIAL_ASSIGNMENT",
     "COMMISSION_REVISED",
     "CLASS_FLIPPED",
     "NODE_DELETED_REASSIGNMENT",
     name="transaction_reason_enum",
+    create_type=False,
 )
 
 
